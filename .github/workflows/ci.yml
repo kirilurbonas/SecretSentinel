@@ -199,11 +199,21 @@ jobs:
           severity: CRITICAL,HIGH
           ignore-unfixed: true
 
-      - name: Upload Trivy SARIF results
+      # Code scanning rejects multiple runs with the same category in one upload,
+      # so each image gets its own upload and category.
+      - name: Upload Trivy SARIF (detection)
         uses: github/codeql-action/upload-sarif@v4
-        if: always() && (hashFiles('trivy-detection.sarif') != '' || hashFiles('trivy-vault.sarif') != '')
+        if: always() && hashFiles('trivy-detection.sarif') != ''
         with:
-          sarif_file: "."
+          sarif_file: trivy-detection.sarif
+          category: trivy-detection
+
+      - name: Upload Trivy SARIF (vault)
+        uses: github/codeql-action/upload-sarif@v4
+        if: always() && hashFiles('trivy-vault.sarif') != ''
+        with:
+          sarif_file: trivy-vault.sarif
+          category: trivy-vault
 
       - name: Fail if any image build failed
         if: always() && (steps.build-detection.outcome == 'failure' || steps.build-vault.outcome == 'failure')
