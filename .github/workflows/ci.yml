@@ -187,6 +187,8 @@ jobs:
           exit-code: "1"
           severity: CRITICAL,HIGH
           ignore-unfixed: true
+          # Without this, SARIF mode scans all severities and exit-code fails on any finding.
+          limit-severities-for-sarif: true
 
       - name: Run Trivy on vault image
         if: always() && steps.build-vault.outcome == 'success'
@@ -198,6 +200,8 @@ jobs:
           exit-code: "1"
           severity: CRITICAL,HIGH
           ignore-unfixed: true
+          # Without this, SARIF mode scans all severities and exit-code fails on any finding.
+          limit-severities-for-sarif: true
 
       # Code scanning rejects multiple runs with the same category in one upload,
       # so each image gets its own upload and category.
