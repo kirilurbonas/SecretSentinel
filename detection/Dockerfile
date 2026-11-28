@@ -24,6 +24,14 @@ RUN groupadd -r sentinel && useradd -r -g sentinel sentinel
 COPY --from=builder /usr/local /usr/local
 COPY --from=builder /app/app ./app
 
+# The runtime image never installs packages: drop pip/setuptools (including the
+# base image's stale copies) so they can't ship known CVEs.
+RUN rm -rf /usr/local/bin/pip /usr/local/bin/pip3 /usr/local/bin/pip3.* \
+    /usr/local/lib/python3*/site-packages/pip /usr/local/lib/python3*/site-packages/pip-*.dist-info \
+    /usr/local/lib/python3*/site-packages/setuptools /usr/local/lib/python3*/site-packages/setuptools-*.dist-info \
+    /usr/local/lib/python3*/site-packages/_distutils_hack /usr/local/lib/python3*/site-packages/distutils-precedence.pth \
+    /usr/local/lib/python3*/ensurepip
+
 USER sentinel
 
 ENV PYTHONUNBUFFERED=1
